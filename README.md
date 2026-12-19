@@ -1,6 +1,6 @@
 # prism-web
 
-> React dashboard for [Prism](https://github.com/your-username/prism-backend) — a personal mutual fund analytics platform for Indian markets.
+> React dashboard for [Prism](https://github.com/Deekshant661/prism-backend) — a personal mutual fund analytics platform for Indian markets.
 
 ---
 
@@ -115,21 +115,20 @@ src/
 ### Prerequisites
 
 - Node.js 18+
-- [prism-backend](https://github.com/your-username/prism-backend) running on port 8000
+- [prism-backend](https://github.com/Deekshant661/prism-backend) running on port 8000
 
 ### Setup
 
 ```bash
 # Clone the repo
-git clone https://github.com/your-username/prism-web
+git clone https://github.com/Deekshant661/prism-web
 cd prism-web
 
 # Install dependencies
 npm install
 
 # Configure environment
-cp .env.example .env
-# VITE_API_BASE_URL=http://localhost:8000
+echo 'VITE_API_BASE_URL=http://localhost:8000' > .env   # optional, this is the default
 
 # Start development server
 npm run dev
@@ -142,6 +141,15 @@ Open [http://localhost:5173](http://localhost:5173)
 ```bash
 npm run build
 npm run preview
+```
+
+### Testing
+
+Unit tests use [Vitest](https://vitest.dev) and run offline (the API client is tested with a stubbed axios adapter).
+
+```bash
+npm install
+npm test
 ```
 
 ---
@@ -168,5 +176,5 @@ VITE_API_BASE_URL=http://localhost:8000
 
 ## Related Repositories
 
-- [prism-backend](https://github.com/your-username/prism-backend) — FastAPI backend and data engine
-- [prism-app](https://github.com/your-username/prism-app) — Flutter mobile app
+- [prism-backend](https://github.com/Deekshant661/prism-backend) — FastAPI backend and data engine
+- [prism-app](https://github.com/Deekshant661/prism-app) — Flutter mobile app
