@@ -23,6 +23,11 @@ import SectorPieChart from '../components/charts/SectorPieChart';
 import HoldingsTable from '../components/tables/HoldingsTable';
 import SIPCalculator from '../components/calculators/SIPCalculator';
 
+const PLAN_TYPES: Scheme['plan_type'][] = ['DIRECT', 'REGULAR'];
+const OPTION_TYPES: Scheme['option_type'][] = ['GROWTH', 'IDCW'];
+const isPlanType = (v: string): v is Scheme['plan_type'] => (PLAN_TYPES as string[]).includes(v);
+const isOptionType = (v: string): v is Scheme['option_type'] => (OPTION_TYPES as string[]).includes(v);
+
 const CATEGORY_TO_FUND_TYPE: Record<string, string> = {
   LARGE_CAP: 'Equity', MID_CAP: 'Equity', SMALL_CAP: 'Equity', FLEXI_CAP: 'Equity',
   ELSS: 'Tax Saving (ELSS)', INDEX: 'Index', DEBT: 'Debt', BALANCED_ADVANTAGE: 'Hybrid',
@@ -91,11 +96,11 @@ export default function FundDetailPage() {
 
   const availablePlans = useMemo(() => {
     const plans = new Set(schemes.map((s) => s.plan_type));
-    return ['DIRECT', 'REGULAR'].filter((p) => plans.has(p));
+    return PLAN_TYPES.filter((p) => plans.has(p));
   }, [schemes]);
 
-  const [selectedPlan, setSelectedPlan] = useState<string>('DIRECT');
-  const [selectedOption, setSelectedOption] = useState<string>('GROWTH');
+  const [selectedPlan, setSelectedPlan] = useState<Scheme['plan_type']>('DIRECT');
+  const [selectedOption, setSelectedOption] = useState<Scheme['option_type']>('GROWTH');
   const [schemeNavData, setSchemeNavData] = useState<NavPoint[] | null>(null);
   const [schemeNavLoading, setSchemeNavLoading] = useState(false);
 
@@ -109,7 +114,7 @@ export default function FundDetailPage() {
     const opts = new Set(
       schemes.filter((s) => s.plan_type === selectedPlan).map((s) => s.option_type)
     );
-    return ['GROWTH', 'IDCW'].filter((o) => opts.has(o));
+    return OPTION_TYPES.filter((o) => opts.has(o));
   }, [schemes, selectedPlan]);
 
   const isPrimarySelected = activeScheme?.is_primary ?? true;
@@ -328,10 +333,12 @@ export default function FundDetailPage() {
               <select
                 value={selectedPlan}
                 onChange={(e) => {
-                  setSelectedPlan(e.target.value);
+                  const plan = e.target.value;
+                  if (!isPlanType(plan)) return;
+                  setSelectedPlan(plan);
                   // Reset option if current not available in new plan
                   const newOpts = schemes
-                    .filter((s) => s.plan_type === e.target.value)
+                    .filter((s) => s.plan_type === plan)
                     .map((s) => s.option_type);
                   if (!newOpts.includes(selectedOption)) {
                     setSelectedOption(newOpts[0] || 'GROWTH');
@@ -339,7 +346,7 @@ export default function FundDetailPage() {
                 }}
                 className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
               >
-                {['DIRECT', 'REGULAR'].map((plan) => (
+                {PLAN_TYPES.map((plan) => (
                   <option
                     key={plan}
                     value={plan}
@@ -356,10 +363,12 @@ export default function FundDetailPage() {
               <label className="text-sm font-medium text-gray-700">Option:</label>
               <select
                 value={selectedOption}
-                onChange={(e) => setSelectedOption(e.target.value)}
+                onChange={(e) => {
+                  if (isOptionType(e.target.value)) setSelectedOption(e.target.value);
+                }}
                 className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
               >
-                {['GROWTH', 'IDCW'].map((opt) => (
+                {OPTION_TYPES.map((opt) => (
                   <option
                     key={opt}
                     value={opt}
